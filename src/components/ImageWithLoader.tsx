@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
@@ -33,9 +33,25 @@ export function ImageWithLoader({
         width && height ? width / height : undefined
     );
 
+    const imgRef = useRef<HTMLImageElement | null>(null);
+
+    const markLoaded = (img: HTMLImageElement) => {
+        if (!width && !height && img.naturalWidth && img.naturalHeight) {
+            setAspectRatio(img.naturalWidth / img.naturalHeight);
+        }
+        setIsLoading(false);
+    };
+
     useEffect(() => {
-        // Reset loading state when src changes
-        setIsLoading(true);
+        // Priority/cached images can finish loading before React hydrates,
+        // so onLoad never fires. Check the <img> directly instead of waiting forever.
+        const img = imgRef.current;
+        if (img && img.complete && img.naturalWidth > 0) {
+            markLoaded(img);
+        } else {
+            setIsLoading(true);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [src]);
 
     // If src is an external URL (not starting with /), we might need to handle it differently 
@@ -75,13 +91,9 @@ export function ImageWithLoader({
                     isLoading ? "opacity-0" : "opacity-100",
                     className
                 )}
-                onLoad={(e) => {
-                    const img = e.target as HTMLImageElement;
-                    if (!width && !height && img.naturalWidth && img.naturalHeight) {
-                        setAspectRatio(img.naturalWidth / img.naturalHeight);
-                    }
-                    setIsLoading(false);
-                }}
+                ref={imgRef}
+                onLoad={(e) => markLoaded(e.currentTarget)}
+                onError={() => setIsLoading(false)}
                 // We use any because ImgHTMLAttributes includes things next/image doesn't like
                 {...(props as any)}
             />
