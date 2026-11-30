@@ -112,3 +112,18 @@ label {
   image-rendering: -moz-crisp-edges;
   image-rendering: crisp-edges;
 }
+
+/* ImageWithLoader spinner: shows only if an image takes >0.4s,
+   and hides itself after 8s even if no "loaded" event ever arrives */
+.image-loader {
+  opacity: 0;
+  animation: image-loader-show 0s linear 0.4s forwards, image-loader-hide 0s linear 8s forwards;
+}
+
+@keyframes image-loader-show {
+  to { opacity: 1; }
+}
+
+@keyframes image-loader-hide {
+  to { opacity: 0; visibility: hidden; }
+}

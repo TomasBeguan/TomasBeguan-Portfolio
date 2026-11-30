@@ -1,4 +1,17 @@
-export type BlockType = 'header' | 'text' | 'subtitle' | 'image' | 'grid' | 'link' | 'video' | 'model3d' | 'carousel';
+export type BlockType = 'header' | 'text' | 'subtitle' | 'image' | 'grid' | 'link' | 'video' | 'model3d' | 'carousel'
+    | 'section' // Section title ("La idea", "Storyboard"...)
+    | 'quote'   // Highlighted quote / key sentence
+    | 'info';   // Project info card (client, role, year... + buttons)
+
+/** Where a block sits. Consecutive 'main'/'side' blocks form a two-column section. */
+export type BlockColumn = 'full' | 'main' | 'side';
+
+export interface InfoRow {
+    label: string;
+    label_en?: string;
+    value: string;
+    value_en?: string;
+}
 
 export interface BlockButton {
     text: string;
@@ -37,6 +50,10 @@ export interface Block {
     delay?: number; // Delay for carousel (seconds)
     allowModal?: boolean; // Whether images can be opened in a modal
     showAltText?: boolean; // Whether to show alt text in carousel
+    column?: BlockColumn; // Layout: full width (default), main column or side column
+    showCaption?: boolean; // Image: show the alt text as a caption under the image
+    infoRows?: InfoRow[]; // Info card rows
+    videoFormat?: 'horizontal' | 'vertical' | 'square'; // Video: shape of the player (Shorts/Reels = vertical)
 }
 
 export interface Post {
@@ -65,4 +82,8 @@ export interface Post {
     usePostBackgroundForCard?: boolean; // Use post background for card
     textColor?: string; // Global text color for the post content
     thumbnail3dBackgroundColor?: string; // Background color specifically for 3D thumbnail container
+    client?: string; // Shown in the post header: "Octubre 2025 · para Milfshakes"
+    lead?: string; // Short summary under the title
+    lead_en?: string;
+    hideHeader?: boolean; // Hide the automatic header (category, date, title, lead)
 }

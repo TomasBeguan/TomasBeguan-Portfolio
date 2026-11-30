@@ -90,10 +90,9 @@ export const DiaryBook = ({
         return <div className="animate-pulse bg-stone-100 w-full max-w-md" style={{ aspectRatio: `${pageRatio}` }} />;
     }
 
-    return isMobile ? (
-        <MobileBook flatPages={flatPages} pageRatio={pageRatio} borderRadius={borderRadius} />
-    ) : (
+    return (
         <DesktopBook
+            mobile={isMobile}
             flatPages={flatPages}
             pageRatio={pageRatio}
             borderRadius={borderRadius}
@@ -115,9 +114,11 @@ interface DesktopBookProps {
     glossy: boolean;
     staticLeft?: string;
     staticRight?: string;
+    /** Phones: the same open book, seen one page at a time (the view slides to the page you read) */
+    mobile?: boolean;
 }
 
-function DesktopBook({ flatPages, pageRatio, borderRadius, glossy, staticLeft, staticRight }: DesktopBookProps) {
+function DesktopBook({ flatPages, pageRatio, borderRadius, glossy, staticLeft, staticRight, mobile = false }: DesktopBookProps) {
     // A "sheet" is a physical leaf: front = right-hand page, back = left-hand page once turned.
     const sheets = useMemo(() => {
         const list: { front: string; back: string }[] = [];
@@ -150,22 +151,41 @@ function DesktopBook({ flatPages, pageRatio, borderRadius, glossy, staticLeft, s
     }, []);
 
     const flippedRef = useRef(0);
+    // Phones only: which page of the open spread is on screen
+    const [side, setSide] = useState<"left" | "right">("right");
+    const sideRef = useRef<"left" | "right">("right");
+    const look = (s: "left" | "right") => { sideRef.current = s; setSide(s); };
 
-    const next = useCallback(() => {
+    const turnForward = useCallback(() => {
         const f = flippedRef.current;
-        if (f >= total) return;
+        if (f >= total) return false;
         flippedRef.current = f + 1;
         markAnimating(f, "fwd");
         setFlipped(f + 1);
+        return true;
     }, [total]);
 
-    const prev = useCallback(() => {
+    const turnBack = useCallback(() => {
         const f = flippedRef.current;
-        if (f <= 0) return;
+        if (f <= 0) return false;
         flippedRef.current = f - 1;
         markAnimating(f - 1, "back");
         setFlipped(f - 1);
+        return true;
     }, []);
+
+    const next = useCallback(() => {
+        if (!mobile) { turnForward(); return; }
+        // Reading the left page → slide to the right one; reading the right one → turn it and follow it
+        if (sideRef.current === "left" && flippedRef.current < total) look("right");
+        else if (turnForward()) look("left");
+    }, [mobile, total, turnForward]);
+
+    const prev = useCallback(() => {
+        if (!mobile) { turnBack(); return; }
+        if (sideRef.current === "right" && flippedRef.current > 0) look("left");
+        else if (turnBack()) look("right");
+    }, [mobile, turnBack]);
 
     // Keyboard arrows
     useEffect(() => {
@@ -193,6 +213,11 @@ function DesktopBook({ flatPages, pageRatio, borderRadius, glossy, staticLeft, s
             else prev();
             return;
         }
+        if (mobile) {
+            // Tap on the right/left half of the screen
+            if (e.clientX > window.innerWidth / 2) next(); else prev();
+            return;
+        }
         const rect = bookRef.current.getBoundingClientRect();
         if (e.clientX - rect.left > rect.width / 2) next();
         else prev();
@@ -200,25 +225,30 @@ function DesktopBook({ flatPages, pageRatio, borderRadius, glossy, staticLeft, s
 
     const isClosedFront = flipped === 0;
     const isClosedBack = flipped === total;
-    const shift = isClosedFront ? "-25%" : isClosedBack ? "25%" : "0%";
+    const shift = mobile
+        ? (side === "right" ? "-25%" : "25%") // centre the page being read
+        : isClosedFront ? "-25%" : isClosedBack ? "25%" : "0%";
     const spreadRatio = pageRatio * 2;
 
     // Static backgrounds = the page stacks seen under the turning sheets
     const showLeftBg = flipped >= 2 || (flipped === 1 && animating[1] === "back");
     const showRightBg = flipped <= total - 2 || (flipped === total - 1 && animating[total - 2] === "fwd");
 
-    const pageSizes = "(max-width: 1400px) 45vw, 700px";
+    const pageSizes = mobile ? "90vw" : "(max-width: 1400px) 45vw, 700px";
     const faceRadius = (side: "left" | "right"): React.CSSProperties =>
         side === "right"
             ? { borderTopRightRadius: borderRadius, borderBottomRightRadius: borderRadius }
             : { borderTopLeftRadius: borderRadius, borderBottomLeftRadius: borderRadius };
 
     return (
-        <div className="w-full h-full flex flex-col items-center justify-center select-none">
+        <div className={`w-full h-full flex flex-col items-center justify-center select-none ${mobile ? "overflow-hidden" : ""}`}>
             <div
-                className="relative"
+                className="relative shrink-0"
                 style={{
-                    width: `min(92vw, calc(74vh * ${spreadRatio}))`,
+                    // Phones: the spread is two screens wide, one page fills the view
+                    width: mobile
+                        ? `calc(2 * min(86vw, calc(64vh * ${pageRatio})))`
+                        : `min(92vw, calc(74vh * ${spreadRatio}))`,
                     aspectRatio: `${spreadRatio}`,
                     transform: `translateX(${shift})`,
                     transition: `transform ${FLIP_MS}ms ease-in-out`,
@@ -291,62 +321,9 @@ function DesktopBook({ flatPages, pageRatio, borderRadius, glossy, staticLeft, s
                 onNext={next}
                 canPrev={flipped > 0}
                 canNext={flipped < total}
-                label={isClosedFront || isClosedBack ? "" : `${flipped * 2 - 1}–${flipped * 2} / ${flatPages.length - 2}`}
-            />
-        </div>
-    );
-}
-
-/* ------------------------------------------------------------------ */
-/* Mobile: one page per screen, native swipe                           */
-/* ------------------------------------------------------------------ */
-
-function MobileBook({ flatPages, pageRatio, borderRadius }: { flatPages: string[]; pageRatio: number; borderRadius: string }) {
-    const scroller = useRef<HTMLDivElement>(null);
-    const [index, setIndex] = useState(0);
-
-    const onScroll = () => {
-        const el = scroller.current;
-        if (!el) return;
-        const i = Math.round(el.scrollLeft / el.clientWidth);
-        if (i !== index) setIndex(i);
-    };
-
-    const goTo = (i: number) => {
-        const el = scroller.current;
-        if (!el) return;
-        const clamped = Math.max(0, Math.min(flatPages.length - 1, i));
-        el.scrollTo({ left: clamped * el.clientWidth, behavior: "smooth" });
-    };
-
-    return (
-        <div className="w-full h-full flex flex-col items-center justify-center">
-            <div
-                className="relative"
-                style={{ width: `min(88vw, calc(68vh * ${pageRatio}))`, aspectRatio: `${pageRatio}`, filter: "drop-shadow(0 15px 25px rgba(0,0,0,0.25))" }}
-            >
-                <div
-                    ref={scroller}
-                    onScroll={onScroll}
-                    className="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory"
-                    style={{ scrollbarWidth: "none", borderRadius }}
-                >
-                    {flatPages.map((src, i) => (
-                        <div key={i} className="relative shrink-0 w-full h-full snap-center">
-                            {Math.abs(i - index) <= 2 && (
-                                <PageImage src={src} alt={`Página ${i + 1}`} sizes="88vw" priority={i === 0} />
-                            )}
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            <BookNav
-                onPrev={() => goTo(index - 1)}
-                onNext={() => goTo(index + 1)}
-                canPrev={index > 0}
-                canNext={index < flatPages.length - 1}
-                label={`${index + 1} / ${flatPages.length}`}
+                label={mobile
+                    ? `${(side === "right" ? flipped * 2 : flipped * 2 - 1) + 1} / ${flatPages.length}`
+                    : isClosedFront || isClosedBack ? "" : `${flipped * 2 - 1}–${flipped * 2} / ${flatPages.length - 2}`}
             />
         </div>
     );

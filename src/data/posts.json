@@ -7,61 +7,76 @@
     "thumbnail": "/uploads/1765924930973-Profile01.webp",
     "blocks": [
       {
-        "id": "1765923020626",
-        "type": "header",
-        "content": "Animación Apolo Milfo para [Milfshakes](https://milfshakes.es/)",
-        "linkColor": "#dd0c19",
-        "content_en": "Apolo Milfo Animation for [Milfshakes](https://milfshakes.es/)"
-      },
-      {
-        "id": "1765923237012",
-        "type": "subtitle",
-        "content": "Estuve a cargo de la creación del **video animado principal** para la salida de la **figura coleccionable** [*Apolo Milfo*](https://themilfos.com/) por [*Milfshakes*](https://milfshakes.es/)",
-        "linkColor": "#dd0c19",
-        "content_en": "I was in charge of making the **main animated video** for the release of the **collectible figure** [Apollo Milfo](https://themilfos.com/) by [Milfshakes](https://milfshakes.es/)."
-      },
-      {
         "id": "1765940463557",
         "type": "video",
         "content": "https://youtu.be/7iNN3ijybiw",
-        "altText": "ApoloMilfo.mov"
+        "altText": "ApoloMilfo.mov",
+        "videoFormat": "vertical",
+        "column": "main"
       },
       {
-        "id": "1767140639936",
-        "type": "subtitle",
-        "content": "Échale un vistazo al **post original** del anuncio de la **figura coleccionable** y al **sitio web interactivo** de **las parcelas lunares.**",
-        "content_en": "Check out the **original post** announcing the **collectible figure** and the **interactive website** for the **lunar plots.**"
-      },
-      {
-        "id": "1767140565954",
-        "type": "link",
-        "content": "",
-        "buttons": [
+        "id": "1796080000001",
+        "type": "info",
+        "column": "side",
+        "content": "Información",
+        "content_en": "Info",
+        "infoRows": [
           {
-            "text": "POST ORIGINAL",
-            "url": "https://www.instagram.com/p/DR9lH5MjKLg/",
-            "bgColor": "#fe2a3f",
-            "textColor": "#ffffff",
-            "borderColor": "#ffffff",
-            "iconUrl": "https://www.google.com/s2/favicons?domain=https://www.instagram.com/p/DR9lH5MjKLg/&sz=64",
-            "text_en": "ORIGINAL POST"
+            "label": "Cliente",
+            "label_en": "Client",
+            "value": "Milfshakes"
           },
           {
-            "text": "WEB INTERACTIVA",
-            "url": "https://themilfos.com/",
-            "bgColor": "#667484",
-            "textColor": "#ffffff",
-            "borderColor": "#ffffff",
-            "iconUrl": "https://www.google.com/s2/favicons?domain=https://themilfos.com/&sz=64",
-            "text_en": "INTERACTIVE WEB"
+            "label": "Mi rol",
+            "label_en": "My role",
+            "value": "Storyboard y animación del video principal",
+            "value_en": "Storyboard and main video animation"
+          },
+          {
+            "label": "Entregables",
+            "label_en": "Deliverables",
+            "value": "Video para redes, gráficas animadas e imágenes de perfil",
+            "value_en": "Social video, animated graphics and profile pictures"
+          },
+          {
+            "label": "Año",
+            "label_en": "Year",
+            "value": "2025"
+          }
+        ],
+        "buttons": [
+          {
+            "text": "Ver post original",
+            "text_en": "Original post",
+            "url": "https://www.instagram.com/p/DR9lH5MjKLg/"
+          },
+          {
+            "text": "Web interactiva",
+            "text_en": "Interactive web",
+            "url": "https://themilfos.com/"
           }
         ]
+      },
+      {
+        "id": "1796080000002",
+        "type": "section",
+        "content": "La idea",
+        "content_en": "The idea",
+        "column": "full"
       },
       {
         "id": "1765943374921",
         "type": "text",
         "content": "La idea original era crear una **pieza audiovisual** para redes con un estilo **tráiler cinematográfico** de película sci-fi que mostrara la llegada del personaje principal, **Apolo Milfo**, a la luna, para luego revelar que el aterrizaje es falso y  todo es un montaje televisivo.\n\nCon la idea principal del equipo de [Milfshakes](https://milfshakes.es/) me puse a trabajar en el **storyboard** de la pieza.",
-        "content_en": "The original idea was to create an **audiovisual piece** for social media with a **sci-fi** movie trailer **style** that would show the arrival of the main character, **Apolo Milfo**, on **the moon**, and then reveal that the landing is fake and  it's all a **television production.**\n\nWith the main idea from the team at [Milfshakes](https://milfshakes.es/), I set to work on the **storyboard** for the piece."
+        "content_en": "The original idea was to create an **audiovisual piece** for social media with a **sci-fi** movie trailer **style** that would show the arrival of the main character, **Apolo Milfo**, on **the moon**, and then reveal that the landing is fake and  it's all a **television production.**\n\nWith the main idea from the team at [Milfshakes](https://milfshakes.es/), I set to work on the **storyboard** for the piece.",
+        "column": "full"
+      },
+      {
+        "id": "1796080000003",
+        "type": "section",
+        "content": "Storyboard",
+        "content_en": "Storyboard",
+        "column": "full"
       },
       {
         "id": "1765949769222",
@@ -69,8 +84,10 @@
         "content": "/uploads/1765949772947-storyboard.webp",
         "width": 1200,
         "height": 1141,
-        "altText": "Apolo Milfo animation: storyboard",
-        "altText_en": "Apolo Milfo animation: storyboard"
+        "altText": "Storyboard de la pieza",
+        "altText_en": "Storyboard of the piece",
+        "column": "full",
+        "showCaption": true
       },
       {
         "id": "1765953283582",
@@ -92,10 +109,16 @@
         ]
       },
       {
+        "id": "1796080000004",
+        "type": "section",
+        "content": "Gráficas animadas",
+        "content_en": "Animated graphics"
+      },
+      {
         "id": "1766985459069",
-        "type": "subtitle",
-        "content": "**Gráficas animadas** para algunos props como las **pantallas analógicas** de la nave.",
-        "content_en": "**Animated graphics** for some props, such as the ship's **analog screens.**"
+        "type": "text",
+        "content": "Gráficas animadas para algunos props, como las **pantallas analógicas** de la nave.",
+        "content_en": "Animated graphics for some props, such as the ship's **analog screens.**"
       },
       {
         "id": "1766990990015",
@@ -131,10 +154,10 @@
         "altText_en": "ship screen ship interface animation gif"
       },
       {
-        "id": "1766972265749",
-        "type": "subtitle",
-        "content": "**Vista de malla** de las escenas",
-        "content_en": "Shots **breakdowns**"
+        "id": "1796080000005",
+        "type": "section",
+        "content": "Escenas en vista de malla",
+        "content_en": "Shot breakdowns"
       },
       {
         "id": "1766972141330",
@@ -205,10 +228,10 @@
         ]
       },
       {
-        "id": "1767140402863",
-        "type": "subtitle",
-        "content": "**Imágenes de perfil** para **redes** sociales",
-        "content_en": "**Profile pictures** for **social media**"
+        "id": "1796080000006",
+        "type": "section",
+        "content": "Imágenes de perfil para redes",
+        "content_en": "Social media profile pictures"
       },
       {
         "id": "1767140416479",
@@ -243,7 +266,11 @@
     "pixelateImages": true,
     "title_en": "Apolo Milfo",
     "category_en": "3D Animation",
-    "backgroundColor": "#4ebbfe"
+    "backgroundColor": "#4ebbfe",
+    "client": "Milfshakes",
+    "lead": "Estuve a cargo de la creación del video animado principal para la salida de la figura coleccionable Apolo Milfo, de Milfshakes.",
+    "lead_en": "I was in charge of making the main animated video for the release of the collectible figure Apollo Milfo by Milfshakes.",
+    "hideHeader": false
   },
   {
     "id": "1776746717785",
@@ -863,7 +890,8 @@
         "id": "1776995094010",
         "type": "video",
         "content": "https://youtu.be/LY2NFNVieBo",
-        "altText": "TheMilfoShow_sunday☀️.mp4"
+        "altText": "TheMilfoShow_sunday☀️.mp4",
+        "videoFormat": "vertical"
       }
     ],
     "thumbnailWidth": 1080,

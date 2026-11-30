@@ -22,7 +22,14 @@ export const translations = {
         back: "Volver",
         diario: "Diario",
         diario_hint: "CLICK O FLECHAS PARA PASAR PÁGINA",
-        diario_hint_mobile: "DESLIZÁ PARA PASAR PÁGINA"
+        diario_hint_mobile: "DESLIZÁ PARA PASAR PÁGINA",
+        projects: "Proyectos",
+        all: "Todos",
+        filter_by_category: "Filtrar por categoría",
+        hero_role: "Animador y artista 3D.",
+        hero_tagline: "Animación 3D, modelado y motion design para marcas, series y videojuegos.",
+        see_projects: "Ver proyectos",
+        contact_me: "Contactame"
     },
     en: {
         about: "About",
@@ -33,7 +40,14 @@ export const translations = {
         back: "Back",
         diario: "Diary",
         diario_hint: "CLICK OR USE ARROW KEYS TO FLIP",
-        diario_hint_mobile: "SWIPE TO TURN THE PAGE"
+        diario_hint_mobile: "SWIPE TO TURN THE PAGE",
+        projects: "Projects",
+        all: "All",
+        filter_by_category: "Filter by category",
+        hero_role: "Animator & 3D artist.",
+        hero_tagline: "3D animation, modeling and motion design for brands, series and video games.",
+        see_projects: "See projects",
+        contact_me: "Contact me"
     }
 };
 

@@ -5,9 +5,12 @@ import { Play, Pause, Square, SkipBack, SkipForward, Rewind, FastForward, X, Min
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
 
+export type VideoFormat = 'horizontal' | 'vertical' | 'square';
+
 interface RetroVideoPlayerProps {
     url: string;
     title?: string;
+    format?: VideoFormat; // vertical = 9:16 (Shorts, Reels), square = 1:1
 }
 
 declare global {
@@ -17,7 +20,7 @@ declare global {
     }
 }
 
-export const RetroVideoPlayer = ({ url, title = "Movie Player" }: RetroVideoPlayerProps) => {
+export const RetroVideoPlayer = ({ url, title = "Movie Player", format = "horizontal" }: RetroVideoPlayerProps) => {
     const { language } = useLanguage();
     const reactId = React.useId().replace(/:/g, '');
     const playerRef = useRef<any>(null);
@@ -122,7 +125,15 @@ export const RetroVideoPlayer = ({ url, title = "Movie Player" }: RetroVideoPlay
 
 
     return (
-        <div className="w-full bg-white dark:bg-retro-dark-blue border-2 border-black dark:border-white shadow-retro transition-colors duration-300 text-black dark:text-white">
+        <div className={cn(
+            "w-full bg-white dark:bg-retro-dark-blue border-2 border-black dark:border-white shadow-retro transition-colors duration-300 text-black dark:text-white",
+            // Vertical and square videos get a narrower window instead of black bars
+            format !== 'horizontal' && "mx-auto"
+        )}
+            style={format === 'vertical'
+                ? { maxWidth: 'min(100%, 400px, calc((100vh - 180px) * 9 / 16))' }
+                : format === 'square' ? { maxWidth: 'min(100%, 620px)' } : undefined}
+        >
             {/* Mac OS Title Bar */}
             <div className="w-full bg-white dark:bg-retro-dark-blue border-b-2 border-black dark:border-white px-2 py-1 flex items-center justify-between relative z-30 h-8 transition-colors duration-300">
                 {/* Left: Title */}
@@ -147,7 +158,7 @@ export const RetroVideoPlayer = ({ url, title = "Movie Player" }: RetroVideoPlay
             </div>
 
             {/* Video Area */}
-            <div className="relative w-full aspect-video bg-black border-b-2 border-black dark:border-white flex items-center justify-center overflow-hidden group">
+            <div className={cn("relative w-full bg-black border-b-2 border-black dark:border-white flex items-center justify-center overflow-hidden group", format === 'vertical' ? "aspect-[9/16]" : format === 'square' ? "aspect-square" : "aspect-video")}>
                 <iframe
                     id={uniqueId.current}
                     width="100%"

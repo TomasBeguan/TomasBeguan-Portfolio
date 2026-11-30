@@ -147,7 +147,20 @@ export default function AdminPage() {
             id: Date.now().toString(),
             type,
             content: "",
-            items: (type === 'grid' || type === 'carousel') ? [] : undefined
+            items: (type === 'grid' || type === 'carousel') ? [] : undefined,
+            // Info card starts with the usual fields, ready to fill in
+            ...(type === 'info' ? {
+                content: 'Información',
+                content_en: 'Info',
+                column: 'side' as const,
+                infoRows: [
+                    { label: 'Cliente', label_en: 'Client', value: editingPost.client || '' },
+                    { label: 'Mi rol', label_en: 'My role', value: '' },
+                    { label: 'Herramientas', label_en: 'Tools', value: '' },
+                    { label: 'Año', label_en: 'Year', value: (editingPost.date || '').slice(0, 4) },
+                ],
+                buttons: [],
+            } : {}),
         };
         setEditingPost({
             ...editingPost,
@@ -223,6 +236,29 @@ export default function AdminPage() {
                                 }}
                                 className="border-2 border-black p-2 font-mono"
                             />
+                            <label className="font-bold">Lead / summary under the title ({editLang.toUpperCase()})</label>
+                            <textarea
+                                value={(editLang === 'en' ? editingPost.lead_en : editingPost.lead) || ''}
+                                onChange={e => setEditingPost(editLang === 'en' ? { ...editingPost, lead_en: e.target.value } : { ...editingPost, lead: e.target.value })}
+                                className="border-2 border-black p-2 font-mono text-sm h-20 resize-y"
+                                placeholder="Ej: Video animado principal para el lanzamiento de la figura coleccionable..."
+                            />
+                            <label className="font-bold">Client (optional)</label>
+                            <input
+                                value={editingPost.client || ''}
+                                onChange={e => setEditingPost({ ...editingPost, client: e.target.value })}
+                                className="border-2 border-black p-2 font-mono"
+                                placeholder="Ej: Milfshakes"
+                            />
+                            <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                                <input
+                                    type="checkbox"
+                                    checked={!editingPost.hideHeader}
+                                    onChange={e => setEditingPost({ ...editingPost, hideHeader: !e.target.checked })}
+                                    className="accent-black"
+                                />
+                                Show automatic header (category, date, client, title and lead)
+                            </label>
                             <label className="font-bold">Slug (URL)</label>
                             <input
                                 value={editingPost.slug || ''}
@@ -511,7 +547,11 @@ export default function AdminPage() {
                         {/* Add Block Section - Always Visible */}
                         <div className="flex flex-col gap-2 mt-4 pt-4 border-t-2 border-black">
                             <span className="text-sm font-bold">ADD NEW BLOCK</span>
+                            <span className="text-xs text-gray-600">Tip: set a block&apos;s Layout to &quot;Main column&quot; or &quot;Side column&quot; to place it in a two-column section. Consecutive column blocks share the same section.</span>
                             <div className="flex gap-2 flex-wrap">
+                                <RetroButton onClick={() => addBlock('section')} className="text-xs">Section Title</RetroButton>
+                                <RetroButton onClick={() => addBlock('quote')} className="text-xs">Highlight Quote</RetroButton>
+                                <RetroButton onClick={() => addBlock('info')} className="text-xs">Project Info</RetroButton>
                                 <RetroButton onClick={() => addBlock('header')} className="text-xs">Header</RetroButton>
                                 <RetroButton onClick={() => addBlock('text')} className="text-xs">Text</RetroButton>
                                 <RetroButton onClick={() => addBlock('subtitle')} className="text-xs">Subtitle</RetroButton>

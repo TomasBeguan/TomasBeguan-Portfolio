@@ -21,6 +21,8 @@ interface RetroContainerProps {
     backgroundSize?: string;
     backgroundBlendMode?: string;
     hideBack?: boolean;
+    /** Phones: no window frame, content goes edge to edge (used by project pages) */
+    fullBleedOnMobile?: boolean;
 }
 
 export function RetroContainer({
@@ -35,7 +37,8 @@ export function RetroContainer({
     backgroundOpacity = 100,
     backgroundSize,
     backgroundBlendMode,
-    hideBack = false
+    hideBack = false,
+    fullBleedOnMobile = false
 }: RetroContainerProps) {
     const router = useRouter();
     const pathname = usePathname();
@@ -78,14 +81,17 @@ export function RetroContainer({
             <div
                 className={cn(
                     "flex flex-col bg-white dark:bg-retro-dark-blue border-2 border-black dark:border-white shadow-retro dark:shadow-[4px_4px_0px_0px_#ffffff] w-full max-w-5xl mx-auto my-0 md:flex-1 md:min-h-0 transition-colors duration-300",
+                    fullBleedOnMobile && "max-md:border-0 max-md:shadow-none",
                     className
                 )}
             >
                 {/* Title Bar */}
-                <div className="w-full bg-white dark:bg-retro-dark-blue border-b-2 border-black dark:border-white px-2 py-1 flex items-center justify-center relative z-20 h-12 shrink-0 select-none transition-colors duration-300">
+                <div className={cn("w-full bg-white dark:bg-retro-dark-blue border-b-2 border-black dark:border-white px-2 py-1 flex items-center justify-center relative z-20 h-12 shrink-0 select-none transition-colors duration-300", fullBleedOnMobile && "max-md:sticky max-md:top-8 max-md:z-30")}>
                     {/* Back Button (Fixed on Mobile, Absolute on Desktop) */}
                     {!hideBack && (
-                        <div className="absolute md:absolute left-2 md:left-2 z-10 md:z-10 h-8 md:top-1/2 md:-translate-y-1/2 max-md:fixed max-md:top-10 max-md:left-4 max-md:z-[45]">
+                        <div className={fullBleedOnMobile
+                            ? "absolute left-2 top-1/2 -translate-y-1/2 z-10 h-8"
+                            : "absolute md:absolute left-2 md:left-2 z-10 md:z-10 h-8 md:top-1/2 md:-translate-y-1/2 max-md:fixed max-md:top-10 max-md:left-4 max-md:z-[45]"}>
                             <RetroButton
                                 onClick={handleClose}
                                 className="px-2 sm:px-3 py-0 text-sm h-full border-2 border-black dark:border-white shadow-retro-sm md:shadow-none active:translate-x-0 active:translate-y-0 hover:translate-x-0 hover:translate-y-0 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black font-chicago flex items-center gap-2 bg-white dark:bg-retro-dark-blue dark:text-white transition-colors duration-300"
@@ -113,8 +119,8 @@ export function RetroContainer({
                 </div>
 
                 {/* Content Area */}
-                <div className="md:flex-1 p-2 sm:p-2 bg-white dark:bg-retro-dark-blue md:min-h-0 transition-colors duration-300">
-                    <div className="md:h-full w-full border border-black dark:border-white relative md:overflow-hidden bg-white dark:bg-retro-dark-blue transition-colors duration-300">
+                <div className={cn("md:flex-1 p-2 sm:p-2 bg-white dark:bg-retro-dark-blue md:min-h-0 transition-colors duration-300", fullBleedOnMobile && "max-md:p-0")}>
+                    <div className={cn("md:h-full w-full border border-black dark:border-white relative md:overflow-hidden bg-white dark:bg-retro-dark-blue transition-colors duration-300", fullBleedOnMobile && "max-md:border-0")}>
                         {/* Layer 1: Background Color */}
                         <div
                             className="absolute inset-0 z-0 "
@@ -139,7 +145,7 @@ export function RetroContainer({
                         {/* Layer 3: Content */}
                         <div
                             ref={scrollRef}
-                            className="relative z-10 md:h-full w-full md:overflow-y-auto retro-scrollbar p-4 md:p-8"
+                            className={cn("relative z-10 md:h-full w-full md:overflow-y-auto retro-scrollbar p-4 md:p-8", fullBleedOnMobile && "max-md:px-5 max-md:pt-6")}
                         >
                             {children}
                         </div>

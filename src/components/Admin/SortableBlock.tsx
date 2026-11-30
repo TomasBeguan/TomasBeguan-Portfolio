@@ -1,6 +1,6 @@
 "use client";
 
-import { Block, BlockType } from "@/types";
+import { Block, BlockType, BlockColumn, InfoRow } from "@/types";
 import { Reorder, useDragControls } from "framer-motion";
 import { GripVertical, ArrowUp, ArrowDown, Trash, Plus } from "lucide-react";
 import { ImageUploader } from "./ImageUploader";
@@ -18,6 +18,21 @@ interface SortableBlockProps {
     moveBlock: (index: number, direction: 'up' | 'down') => void;
 }
 
+const BLOCK_NAMES: Record<string, string> = {
+    header: "Header (boxed title)",
+    section: "Section title",
+    subtitle: "Subtitle / intro",
+    text: "Text",
+    quote: "Highlight quote",
+    info: "Project info card",
+    image: "Image",
+    video: "Video",
+    grid: "Grid",
+    link: "Buttons",
+    model3d: "3D model",
+    carousel: "Carousel",
+};
+
 export const SortableBlock = ({
     block,
     index,
@@ -33,7 +48,12 @@ export const SortableBlock = ({
             value={block}
             dragListener={false}
             dragControls={dragControls}
-            className="border border-black p-2 bg-white relative group shadow-sm flex gap-3 items-start"
+            className={cn(
+                "border border-black p-2 relative group shadow-sm flex gap-3 items-start",
+                // Preview of the layout: main column leans left, side column leans right
+                block.column === 'main' ? "bg-sky-50 md:mr-24 border-l-4 border-l-sky-500" :
+                    block.column === 'side' ? "bg-amber-50 md:ml-48 border-l-4 border-l-amber-500" : "bg-white"
+            )}
         >
             <div
                 className="flex items-center self-stretch text-gray-400 cursor-grab active:cursor-grabbing hover:text-black transition-colors"
@@ -49,9 +69,23 @@ export const SortableBlock = ({
                     <button onClick={() => moveBlock(index, 'down')}><ArrowDown size={16} /></button>
                     <button onClick={() => removeBlock(block.id)} className="text-red-500"><Trash size={16} /></button>
                 </div>
-                <span className="text-xs font-bold uppercase text-gray-500 mb-2 block">{block.type}</span>
+                <div className="flex flex-wrap items-center gap-3 mb-2 pr-20">
+                    <span className="text-xs font-bold uppercase text-gray-500">{BLOCK_NAMES[block.type] || block.type}</span>
+                    <label className="flex items-center gap-1.5 text-[11px] font-bold">
+                        Layout
+                        <select
+                            value={block.column || 'full'}
+                            onChange={e => updateBlock(block.id, { column: e.target.value as BlockColumn })}
+                            className="border border-black px-1 py-0.5 text-[11px] font-normal bg-white"
+                        >
+                            <option value="full">Full width</option>
+                            <option value="main">Main column (wide, left)</option>
+                            <option value="side">Side column (narrow, right)</option>
+                        </select>
+                    </label>
+                </div>
 
-                {block.type === 'text' || block.type === 'header' || block.type === 'subtitle' ? (
+                {block.type === 'text' || block.type === 'header' || block.type === 'subtitle' || block.type === 'section' || block.type === 'quote' ? (
                     <div className="flex flex-col gap-2">
                         <div className="flex justify-between items-center">
                             <label className="text-xs font-bold">Content ({editLang.toUpperCase()})</label>
@@ -203,6 +237,15 @@ export const SortableBlock = ({
                             />
                             Pixelate Image (Nearest Neighbor)
                         </label>
+                        <label className="flex items-center gap-2 text-xs cursor-pointer select-none mt-1">
+                            <input
+                                type="checkbox"
+                                checked={block.showCaption || false}
+                                onChange={e => updateBlock(block.id, { showCaption: e.target.checked })}
+                                className="accent-black"
+                            />
+                            Show alt text as a caption under the image
+                        </label>
                     </div>
                 ) : block.type === 'video' ? (
                     <div className="flex flex-col gap-2">
@@ -220,6 +263,16 @@ export const SortableBlock = ({
                             className="border border-black p-2 font-mono text-sm w-full"
                             placeholder="Title for the player bar..."
                         />
+                        <label className="text-xs font-bold mt-2">Format</label>
+                        <select
+                            value={block.videoFormat || (/youtube\.com\/shorts\//.test(block.content || '') ? 'vertical' : 'horizontal')}
+                            onChange={e => updateBlock(block.id, { videoFormat: e.target.value as Block['videoFormat'] })}
+                            className="border border-black p-2 text-sm w-full bg-white"
+                        >
+                            <option value="horizontal">Horizontal 16:9</option>
+                            <option value="vertical">Vertical 9:16 (Shorts / Reels)</option>
+                            <option value="square">Square 1:1</option>
+                        </select>
                     </div>
                 ) : block.type === 'grid' ? (
                     <div className="flex flex-col gap-2">
@@ -599,8 +652,107 @@ export const SortableBlock = ({
                             </div>
                         </div>
                     </div>
+                ) : block.type === 'info' ? (
+                    <InfoEditor block={block} editLang={editLang} updateBlock={updateBlock} />
                 ) : null}
             </div>
         </Reorder.Item>
     );
 };
+
+
+/** Editor for the project info card: title, rows (label + value) and link buttons. */
+function InfoEditor({ block, editLang, updateBlock }: {
+    block: Block;
+    editLang: 'es' | 'en';
+    updateBlock: (id: string, updates: Partial<Block>) => void;
+}) {
+    const en = editLang === 'en';
+    const rows = block.infoRows || [];
+    const buttons = block.buttons || [];
+
+    const setRow = (i: number, patch: Partial<InfoRow>) =>
+        updateBlock(block.id, { infoRows: rows.map((r, idx) => idx === i ? { ...r, ...patch } : r) });
+    const moveRow = (i: number, dir: -1 | 1) => {
+        const j = i + dir;
+        if (j < 0 || j >= rows.length) return;
+        const copy = [...rows];
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+        updateBlock(block.id, { infoRows: copy });
+    };
+    const setButton = (i: number, patch: Record<string, string>) =>
+        updateBlock(block.id, { buttons: buttons.map((b, idx) => idx === i ? { ...b, ...patch } : b) });
+
+    return (
+        <div className="flex flex-col gap-3">
+            <label className="text-xs font-bold">Card title ({editLang.toUpperCase()})</label>
+            <input
+                value={(en ? block.content_en : block.content) || ''}
+                onChange={e => updateBlock(block.id, en ? { content_en: e.target.value } : { content: e.target.value })}
+                className="border border-black p-1.5 font-mono text-sm"
+                placeholder={en ? "Info" : "Información"}
+            />
+
+            <div className="flex flex-col gap-2">
+                <span className="text-xs font-bold">Rows ({editLang.toUpperCase()})</span>
+                {rows.map((row, i) => (
+                    <div key={i} className="flex gap-2 items-start">
+                        <input
+                            value={(en ? row.label_en : row.label) || ''}
+                            onChange={e => setRow(i, en ? { label_en: e.target.value } : { label: e.target.value })}
+                            className="border border-black p-1.5 font-mono text-xs w-32 shrink-0"
+                            placeholder={en ? "Label" : "Etiqueta"}
+                        />
+                        <textarea
+                            value={(en ? row.value_en : row.value) || ''}
+                            onChange={e => setRow(i, en ? { value_en: e.target.value } : { value: e.target.value })}
+                            className="border border-black p-1.5 font-mono text-xs flex-1 h-9 resize-y"
+                            placeholder={en ? "Value (empty = uses the Spanish one)" : "Valor"}
+                        />
+                        <div className="flex gap-1 pt-1">
+                            <button type="button" title="Move up" onClick={() => moveRow(i, -1)}><ArrowUp size={14} /></button>
+                            <button type="button" title="Move down" onClick={() => moveRow(i, 1)}><ArrowDown size={14} /></button>
+                            <button type="button" title="Delete row" className="text-red-500" onClick={() => updateBlock(block.id, { infoRows: rows.filter((_, idx) => idx !== i) })}><Trash size={14} /></button>
+                        </div>
+                    </div>
+                ))}
+                <button
+                    type="button"
+                    className="self-start text-xs border border-black px-2 py-1 hover:bg-black hover:text-white flex items-center gap-1"
+                    onClick={() => updateBlock(block.id, { infoRows: [...rows, { label: '', value: '' }] })}
+                >
+                    <Plus size={12} /> Add row
+                </button>
+            </div>
+
+            <div className="flex flex-col gap-2">
+                <span className="text-xs font-bold">Link buttons (the first one is highlighted)</span>
+                {buttons.map((btn, i) => (
+                    <div key={i} className="flex gap-2 items-center">
+                        <input
+                            value={(en ? btn.text_en : btn.text) || ''}
+                            onChange={e => setButton(i, en ? { text_en: e.target.value } : { text: e.target.value })}
+                            className="border border-black p-1.5 font-mono text-xs w-40 shrink-0"
+                            placeholder={en ? "Text" : "Texto"}
+                        />
+                        <input
+                            value={btn.url || ''}
+                            onChange={e => setButton(i, { url: e.target.value })}
+                            className="border border-black p-1.5 font-mono text-xs flex-1"
+                            placeholder="https://..."
+                        />
+                        <button type="button" title="Delete button" className="text-red-500" onClick={() => updateBlock(block.id, { buttons: buttons.filter((_, idx) => idx !== i) })}><Trash size={14} /></button>
+                    </div>
+                ))}
+                <button
+                    type="button"
+                    className="self-start text-xs border border-black px-2 py-1 hover:bg-black hover:text-white flex items-center gap-1"
+                    onClick={() => updateBlock(block.id, { buttons: [...buttons, { text: '', url: '' }] })}
+                >
+                    <Plus size={12} /> Add button
+                </button>
+            </div>
+            <p className="text-[11px] text-gray-500">Tip: in the side column it shows as a vertical card; at full width the rows go side by side.</p>
+        </div>
+    );
+}
