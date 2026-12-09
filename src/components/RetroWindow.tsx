@@ -19,7 +19,7 @@ export const RetroWindow = ({ title, children, className = "", id }: RetroWindow
     useRetroScroll(scrollRef);
 
     return (
-        <div id={id} className={`w-full max-w-4xl bg-white dark:bg-retro-dark-blue border-2 border-black dark:border-white shadow-retro dark:shadow-[4px_4px_0px_0px_#ffffff] relative transition-colors duration-300 ${className}`}>
+        <div id={id} className={`w-full bg-white dark:bg-retro-dark-blue border-2 border-black dark:border-white shadow-retro dark:shadow-[4px_4px_0px_0px_#ffffff] relative transition-colors duration-300 ${className}`}>
             {/* Window Title Bar */}
             <div className="w-full bg-white dark:bg-retro-dark-blue border-b-2 border-black dark:border-white px-2 py-1 flex items-center justify-center relative z-30 h-12 transition-colors duration-300">
                 <div className="w-full h-full flex items-center justify-center relative overflow-hidden">

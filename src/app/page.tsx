@@ -14,7 +14,7 @@ export default function Home() {
             <HomeHero />
 
             {/* Mac OS Window with Portfolio Feed */}
-            <RetroWindow id="proyectos" className="w-full max-w-5xl md:flex-1 md:min-h-0 mb-3 flex flex-col scroll-mt-14">
+            <RetroWindow id="proyectos" className="w-full max-w-[1360px] md:flex-1 md:min-h-0 mb-3 flex flex-col scroll-mt-14">
                 <PortfolioGrid posts={activePosts} />
             </RetroWindow>
         </main>

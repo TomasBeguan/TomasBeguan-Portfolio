@@ -34,7 +34,7 @@ interface ModelProps {
 }
 
 function Model({ url, textureUrl }: ModelProps) {
-    const { scene } = useGLTF(url);
+    const { scene } = useGLTF(url, "/draco/");
     const texture = useTexture(textureUrl || "");
 
     if (textureUrl && texture) {
@@ -149,6 +149,6 @@ export function Model3DViewer({ url, textureUrl, altText, className }: Model3DVi
 }
 
 function ModelWithoutTexture({ url }: { url: string }) {
-    const { scene } = useGLTF(url);
+    const { scene } = useGLTF(url, "/draco/");
     return <primitive object={scene} />;
 }

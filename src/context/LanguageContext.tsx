@@ -28,8 +28,8 @@ export const translations = {
         filter_by_category: "Filtrar por categoría",
         hero_role: "Animador y artista 3D.",
         hero_tagline: "Animación 3D, modelado y motion design para marcas, series y videojuegos.",
-        see_projects: "Ver proyectos",
-        contact_me: "Contactame"
+        extras: "Extras",
+        fanzines_famaf: "Fanzines FAMAF 2026"
     },
     en: {
         about: "About",
@@ -46,8 +46,8 @@ export const translations = {
         filter_by_category: "Filter by category",
         hero_role: "Animator & 3D artist.",
         hero_tagline: "3D animation, modeling and motion design for brands, series and video games.",
-        see_projects: "See projects",
-        contact_me: "Contact me"
+        extras: "Extras",
+        fanzines_famaf: "FAMAF Fanzines 2026"
     }
 };
 

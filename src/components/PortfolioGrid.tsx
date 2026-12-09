@@ -146,7 +146,7 @@ export const PortfolioGrid = ({ posts }: PortfolioGridProps) => {
                                                 alt={title}
                                                 unoptimized={post.thumbnail.toLowerCase().endsWith('.gif')}
                                                 priority={index < 3}
-                                                sizes="(max-width: 768px) 50vw, 320px"
+                                                sizes="(max-width: 768px) 50vw, (max-width: 1440px) 33vw, 440px"
                                                 className="w-full h-full object-cover"
                                                 containerClassName="w-full h-full"
                                             />

@@ -1,112 +1,86 @@
 "use client";
 
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useGLTF, Stage, Html, PerspectiveCamera } from "@react-three/drei";
-import { Suspense, useRef, useState, useEffect } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useGLTF, PerspectiveCamera, Html } from "@react-three/drei";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import * as THREE from "three";
 
+// Draco decoder served from our own domain (public/draco) instead of Google's CDN
+const DRACO_PATH = "/draco/";
+
+// Camera: fov 15 at distance 15 sees ~1.97 units above/below the center.
+// The model is scaled so its bounding sphere fits with a little margin (a small margin).
+const CAMERA_Z = 15;
+const FOV = 15;
+const FIT_RADIUS = (CAMERA_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2))) / 1.05;
 
 interface ThumbnailModelProps {
     url: string;
     isVisible: boolean;
+    isTouch: boolean;
 }
 
-function ThumbnailModel({ url, isVisible }: ThumbnailModelProps) {
-    const touchRef = useRef({
-        startX: 0,
-        startY: 0,
-        dragging: false,
-    });
-
-    const { scene } = useGLTF(url);
+function ThumbnailModel({ url, isVisible, isTouch }: ThumbnailModelProps) {
+    const { scene } = useGLTF(url, DRACO_PATH);
     const ref = useRef<THREE.Group>(null);
     const inputRef = useRef({ rotX: 0, rotY: 0 });
-    const [isMobile, setIsMobile] = useState(false);
+    const touchRef = useRef({ startX: 0, startY: 0, dragging: false });
 
-    useEffect(() => {
-        const checkMobile = () => {
-            setIsMobile(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
-        };
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
+    // Center and scale the model once (replaces <Stage>, which also downloaded an HDR environment)
+    const { position, scale } = useMemo(() => {
+        const box = new THREE.Box3().setFromObject(scene);
+        const sphere = box.getBoundingSphere(new THREE.Sphere());
+        const s = sphere.radius > 0 ? FIT_RADIUS / sphere.radius : 1;
+        return { position: sphere.center.clone().multiplyScalar(-s), scale: s };
+    }, [scene]);
 
+    // On touch devices, dragging anywhere on the page tilts the model a little (only while it's on screen)
     useEffect(() => {
-        if (!isMobile) return;
+        if (!isTouch || !isVisible) return;
 
         const handleTouchStart = (e: TouchEvent) => {
             const t = e.touches[0];
-            touchRef.current.startX = t.clientX;
-            touchRef.current.startY = t.clientY;
-            touchRef.current.dragging = true;
+            touchRef.current = { startX: t.clientX, startY: t.clientY, dragging: true };
         };
-
         const handleTouchMove = (e: TouchEvent) => {
             if (!touchRef.current.dragging) return;
-
             const t = e.touches[0];
-            const dx = t.clientX - touchRef.current.startX;
-            const dy = t.clientY - touchRef.current.startY;
-
-            const rotY = dx * 0.005;
-            const rotX = dy * 0.005;
-
-            inputRef.current.rotY = THREE.MathUtils.clamp(rotY, -0.3, 0.3);
-            inputRef.current.rotX = THREE.MathUtils.clamp(rotX, -0.6, 0.6);
+            inputRef.current.rotY = THREE.MathUtils.clamp((t.clientX - touchRef.current.startX) * 0.005, -0.3, 0.3);
+            inputRef.current.rotX = THREE.MathUtils.clamp((t.clientY - touchRef.current.startY) * 0.005, -0.6, 0.6);
         };
-
         const handleTouchEnd = () => {
             touchRef.current.dragging = false;
         };
 
         window.addEventListener("touchstart", handleTouchStart, { passive: true });
         window.addEventListener("touchmove", handleTouchMove, { passive: true });
-        window.addEventListener("touchend", handleTouchEnd);
-
+        window.addEventListener("touchend", handleTouchEnd, { passive: true });
         return () => {
             window.removeEventListener("touchstart", handleTouchStart);
             window.removeEventListener("touchmove", handleTouchMove);
             window.removeEventListener("touchend", handleTouchEnd);
         };
-    }, [isMobile]);
+    }, [isTouch, isVisible]);
 
     useFrame((state) => {
-        if (!ref.current || !isVisible) return;
+        if (!ref.current) return;
 
-        const wiggleRotY = Math.sin(state.clock.elapsedTime * 0.5) * 0.1;
-        const wigglePosY = Math.sin(state.clock.elapsedTime * 2) * 0.01;
+        const t = state.clock.elapsedTime;
+        const wiggleRotY = Math.sin(t * 0.5) * 0.1;
+        const wigglePosY = Math.sin(t * 2) * 0.01;
 
-        let targetRotX = 0;
-        let targetRotY = 0;
+        const targetRotX = isTouch ? inputRef.current.rotX : -state.pointer.y * 0.5;
+        const targetRotY = isTouch ? inputRef.current.rotY : state.pointer.x * 0.5;
 
-        if (isMobile) {
-            targetRotX = inputRef.current.rotX;
-            targetRotY = inputRef.current.rotY;
-        } else {
-            targetRotY = state.pointer.x * 0.5;
-            targetRotX = -state.pointer.y * 0.5;
-        }
-
-        ref.current.rotation.y = THREE.MathUtils.lerp(
-            ref.current.rotation.y,
-            targetRotY + wiggleRotY,
-            0.1
-        );
-
-        ref.current.rotation.x = THREE.MathUtils.lerp(
-            ref.current.rotation.x,
-            targetRotX,
-            0.1
-        );
-
+        ref.current.rotation.y = THREE.MathUtils.lerp(ref.current.rotation.y, targetRotY + wiggleRotY, 0.1);
+        ref.current.rotation.x = THREE.MathUtils.lerp(ref.current.rotation.x, targetRotX, 0.1);
         ref.current.position.y = wigglePosY;
     });
 
     return (
         <group ref={ref}>
-            <primitive object={scene} />
+            <primitive object={scene} position={position} scale={scale} />
         </group>
     );
 }
@@ -117,58 +91,78 @@ interface Thumbnail3DViewerProps {
 }
 
 export function Thumbnail3DViewer({ url, className }: Thumbnail3DViewerProps) {
+    // mounted: the card got close to the screen once -> create the canvas and keep it (no WebGL context churn)
+    // visible: the card is on screen right now -> animate; otherwise the render loop is paused
+    const [mounted, setMounted] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
+    const [isTouch, setIsTouch] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const scrollContainer = containerRef.current?.closest('.retro-scrollbar');
-
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                setIsVisible(entry.isIntersecting);
-            },
-            {
-                root: scrollContainer || null,
-                threshold: 0,
-                // Load slightly before entry and keep alive slightly after exit
-                rootMargin: "0px 0px -10% 0px"
-            }
-        );
-
-        if (containerRef.current) {
-            observer.observe(containerRef.current);
-        }
-
-        return () => observer.disconnect();
+        setIsTouch(window.matchMedia("(hover: none) and (pointer: coarse)").matches);
     }, []);
 
+    useEffect(() => {
+        const el = containerRef.current;
+        if (!el) return;
+        const root = el.closest(".retro-scrollbar");
+
+        // Start downloading a bit before the card reaches the screen
+        const near = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    useGLTF.preload(url, DRACO_PATH);
+                    setMounted(true);
+                    near.disconnect();
+                }
+            },
+            { root, rootMargin: "400px 0px" }
+        );
+        const onScreen = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting), { root, threshold: 0 });
+
+        near.observe(el);
+        onScreen.observe(el);
+        return () => {
+            near.disconnect();
+            onScreen.disconnect();
+        };
+    }, [url]);
+
     return (
-        <div ref={containerRef} className={`relative w-full h-full overflow-hidden ${className}`}>
-            {!isVisible ? (
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <Loader2 className="animate-spin text-gray-400" size={24} />
-                </div>
-            ) : (
+        <div ref={containerRef} className={`relative w-full h-full overflow-hidden ${className ?? ""}`}>
+            {mounted ? (
                 <Canvas
-                    shadows={false}
-                    dpr={[1, 2]} // This handles high-DPR and zoom correctly automatically
-                    gl={{ alpha: true, antialias: true }}
+                    frameloop={isVisible ? "always" : "never"}
+                    dpr={[1, 1.5]}
+                    gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
                     className="absolute inset-0 w-full h-full"
                 >
-                    <Suspense fallback={
-                        <Html center>
-                            <Loader2 className="animate-spin text-gray-400" size={24} />
-                        </Html>
-                    }>
-                        <PerspectiveCamera makeDefault position={[0, 0, 15]} fov={15} />
-                        <ambientLight intensity={0.5} />
-                        <directionalLight position={[10, 10, 5]} intensity={2} />
-                        <Stage environment="city" intensity={0.2} adjustCamera={1.2} shadows={false}>
-                            <ThumbnailModel url={url} isVisible={isVisible} />
-                        </Stage>
+                    <PerspectiveCamera makeDefault position={[0, 0, CAMERA_Z]} fov={FOV} />
+                    {/* Local lights only: no environment map to download */}
+                    <hemisphereLight args={["#ffffff", "#8a8a8a", 1.4]} />
+                    <directionalLight position={[10, 10, 5]} intensity={2} />
+                    <directionalLight position={[-6, 2, -4]} intensity={0.6} />
+                    <Suspense
+                        fallback={
+                            <Html center>
+                                <Loader2 className="animate-spin text-gray-400" size={24} />
+                            </Html>
+                        }
+                    >
+                        <ThumbnailModel url={url} isVisible={isVisible} isTouch={isTouch} />
                     </Suspense>
                 </Canvas>
-            )}
+            ) : null}
+            <Spinner show={!mounted} />
+        </div>
+    );
+}
+
+function Spinner({ show }: { show: boolean }) {
+    if (!show) return null;
+    return (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <Loader2 className="animate-spin text-gray-400" size={24} />
         </div>
     );
 }

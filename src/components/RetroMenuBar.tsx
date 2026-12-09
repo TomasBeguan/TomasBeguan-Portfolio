@@ -37,7 +37,6 @@ export const RetroMenuBar = () => {
     const navItems = [
         { label: t("home"), href: "/" },
         { label: t("portfolio"), href: "/portfolio" },
-        { label: t("diario"), href: "/diario" },
         { label: t("about"), href: "/about" },
         { label: t("admin"), href: "/admin" },
     ].filter(item => {
@@ -46,6 +45,29 @@ export const RetroMenuBar = () => {
         }
         return true;
     });
+
+    // "Extras" menu: secondary pages, opened like a classic Mac OS pull-down menu
+    const [extrasOpen, setExtrasOpen] = useState(false);
+    const extrasRef = useRef<HTMLDivElement>(null);
+    const extraItems = [
+        { label: t("diario"), href: "/diario" },
+        { label: t("fanzines_famaf"), href: "/fanzine" },
+    ];
+    const inExtras = extraItems.some((item) => pathname === item.href || pathname.startsWith(item.href + "/"));
+
+    useEffect(() => {
+        if (!extrasOpen) return;
+        const onDown = (e: MouseEvent) => {
+            if (extrasRef.current && !extrasRef.current.contains(e.target as Node)) setExtrasOpen(false);
+        };
+        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setExtrasOpen(false); };
+        document.addEventListener("mousedown", onDown);
+        document.addEventListener("keydown", onKey);
+        return () => {
+            document.removeEventListener("mousedown", onDown);
+            document.removeEventListener("keydown", onKey);
+        };
+    }, [extrasOpen]);
 
     // Close menu when clicking outside
     useEffect(() => {
@@ -62,6 +84,7 @@ export const RetroMenuBar = () => {
     // Close menu on navigation
     useEffect(() => {
         setIsOpen(false);
+        setExtrasOpen(false);
     }, [pathname]);
 
     // Animation Variants
@@ -156,6 +179,46 @@ export const RetroMenuBar = () => {
                         {item.label}
                     </Link>
                 ))}
+
+                {/* Extras pull-down (Mac OS classic style: inverted title, white panel, hard shadow) */}
+                <div ref={extrasRef} className="relative h-full">
+                    <button
+                        type="button"
+                        onClick={() => setExtrasOpen((o) => !o)}
+                        aria-haspopup="menu"
+                        aria-expanded={extrasOpen}
+                        className={cn(
+                            "px-4 h-full flex items-center justify-center font-chicago text-sm tracking-wide border-r-2 border-black dark:border-white transition-colors",
+                            "hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black",
+                            extrasOpen || inExtras
+                                ? "bg-black text-white dark:bg-white dark:text-black"
+                                : "bg-white text-black dark:bg-retro-dark-blue dark:text-white"
+                        )}
+                    >
+                        {t("extras")}
+                    </button>
+                    {extrasOpen && (
+                        <div
+                            role="menu"
+                            className="absolute left-0 top-full -mt-[2px] min-w-[230px] py-1 bg-white dark:bg-retro-dark-blue border-2 border-black dark:border-white shadow-[3px_3px_0_0_#000] dark:shadow-[3px_3px_0_0_#fff] z-[60]"
+                        >
+                            {extraItems.map((item, i) => (
+                                <div key={item.href}>
+                                    {i > 0 && <div className="mx-1 my-1 border-t-2 border-dotted border-gray-400" aria-hidden />}
+                                    <Link
+                                        role="menuitem"
+                                        href={item.href}
+                                        onClick={() => setExtrasOpen(false)}
+                                        className="flex items-center gap-2 pl-2 pr-5 py-1.5 font-chicago text-sm whitespace-nowrap text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black"
+                                    >
+                                        <span className="w-3 text-center" aria-hidden>{pathname.startsWith(item.href) ? "✓" : ""}</span>
+                                        {item.label}
+                                    </Link>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Language Toggle */}
@@ -172,7 +235,7 @@ export const RetroMenuBar = () => {
             {/* Mobile Dropdown Menu (Solid & Stacked) */}
             {isOpen && (
                 <div
-                    className="md:hidden absolute top-8 w-48 bg-white dark:bg-retro-dark-blue border-2 border-black dark:border-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)] origin-top-left z-[60]"
+                    className="md:hidden absolute top-8 w-60 bg-white dark:bg-retro-dark-blue border-2 border-black dark:border-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)] origin-top-left z-[60]"
                 >
                     {navItems.map((item) => (
                         <div
@@ -193,6 +256,26 @@ export const RetroMenuBar = () => {
                                 {item.label}
                             </Link>
                         </div>
+                    ))}
+                    {/* Extras, under a small header like a Mac menu section */}
+                    <div className="border-t-2 border-black dark:border-white px-4 pt-2 pb-1 font-chicago text-[11px] tracking-wide text-gray-500 bg-white dark:bg-retro-dark-blue">
+                        {t("extras")}
+                    </div>
+                    {extraItems.map((item) => (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setIsOpen(false)}
+                            className={cn(
+                                "block px-4 py-2.5 font-chicago text-sm tracking-wide transition-colors",
+                                "hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black",
+                                pathname.startsWith(item.href)
+                                    ? "bg-black text-white dark:bg-white dark:text-black"
+                                    : "bg-white text-black dark:bg-retro-dark-blue dark:text-white"
+                            )}
+                        >
+                            {item.label}
+                        </Link>
                     ))}
                 </div>
             )}
