@@ -27,9 +27,11 @@ function ThumbnailModel({ url, isVisible, isTouch }: ThumbnailModelProps) {
     const inputRef = useRef({ rotX: 0, rotY: 0 });
     const touchRef = useRef({ startX: 0, startY: 0, dragging: false });
 
-    // Center and scale the model once (replaces <Stage>, which also downloaded an HDR environment)
+    // Center and scale the model (replaces <Stage>, which also downloaded an HDR environment).
+    // Measured on a detached clone: the cached scene may already sit inside a scaled group from an
+    // earlier mount (tab change, remount), and measuring it there would give the wrong size.
     const { position, scale } = useMemo(() => {
-        const box = new THREE.Box3().setFromObject(scene);
+        const box = new THREE.Box3().setFromObject(scene.clone());
         const sphere = box.getBoundingSphere(new THREE.Sphere());
         const s = sphere.radius > 0 ? FIT_RADIUS / sphere.radius : 1;
         return { position: sphere.center.clone().multiplyScalar(-s), scale: s };
@@ -80,7 +82,9 @@ function ThumbnailModel({ url, isVisible, isTouch }: ThumbnailModelProps) {
 
     return (
         <group ref={ref}>
-            <primitive object={scene} position={position} scale={scale} />
+            <group position={position} scale={scale}>
+                <primitive object={scene} />
+            </group>
         </group>
     );
 }

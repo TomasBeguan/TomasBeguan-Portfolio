@@ -90,6 +90,12 @@
         "showCaption": true
       },
       {
+        "id": "1796080000004",
+        "type": "section",
+        "content": "Gráficas animadas",
+        "content_en": "Animated graphics"
+      },
+      {
         "id": "1765953283582",
         "type": "grid",
         "content": "",
@@ -107,12 +113,6 @@
           "Spaceship 360 gif",
           "Moon 360 gif"
         ]
-      },
-      {
-        "id": "1796080000004",
-        "type": "section",
-        "content": "Gráficas animadas",
-        "content_en": "Animated graphics"
       },
       {
         "id": "1766985459069",
@@ -876,22 +876,53 @@
   },
   {
     "id": "1776994532570",
-    "title": "Sunday",
+    "title": "The Milfo's Show: Sunday ☀️",
     "slug": "TheMilfosShowSunday",
     "date": "2026-04-24",
     "thumbnail": "/uploads/1776995006599-Thumbnail01.webp",
     "blocks": [
       {
-        "id": "1776995131757",
-        "type": "header",
-        "content": "☀️ Sunday ☀️"
-      },
-      {
         "id": "1776995094010",
         "type": "video",
         "content": "https://youtu.be/LY2NFNVieBo",
         "altText": "TheMilfoShow_sunday☀️.mp4",
-        "videoFormat": "vertical"
+        "videoFormat": "vertical",
+        "column": "main"
+      },
+      {
+        "id": "1796867118263",
+        "type": "info",
+        "content": "The Milfo's Show: Sunday ☀️",
+        "content_en": "Info",
+        "column": "side",
+        "infoRows": [
+          {
+            "label": "Cliente",
+            "label_en": "Client",
+            "value": "Milfshakes"
+          },
+          {
+            "label": "Mi rol",
+            "label_en": "My role",
+            "value": "Storyboard, Modelado 3d, Animación y diseño de sonido"
+          },
+          {
+            "label": "Herramientas",
+            "label_en": "Tools",
+            "value": "Blender"
+          },
+          {
+            "label": "Año",
+            "label_en": "Year",
+            "value": "2026"
+          }
+        ],
+        "buttons": [
+          {
+            "text": "The Milfos",
+            "url": "https://www.instagram.com/themilfos/"
+          }
+        ]
       }
     ],
     "thumbnailWidth": 1080,
